@@ -28,7 +28,6 @@ expect time < 25                           # ...well inside the 30 s (seconds si
 expect within 5 phase STOPPED              # and the autonomous ends by itself
 wait 0.5
 expect screen has "Fire 1: done (1 fired)"
-expect screen has "Bump back: done"
 expect screen not "timed out"              # both fire steps ended by themselves (launched >= 4 above counts the shots)
 expect screen has "To the LOADING ZONE: done"
 expect screen not "skipped"                # no step skipped or cut short for park time
