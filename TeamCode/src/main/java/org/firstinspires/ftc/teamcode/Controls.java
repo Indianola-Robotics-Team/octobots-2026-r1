@@ -57,10 +57,13 @@ public class Controls extends ControlMap<Robot> {
     @Override
     protected void buttons(Robot robot, Pad g1, Pad g2) {
         biasSaveFailed = false;
-        // The aim bias now, every loop (D-pad left / right change it): the driver sees what the aim adds.
-        robot.everyLoop(() -> robot.show("Aim bias", biasSaveFailed
-                ? String.format(java.util.Locale.US, "%+.1f deg NOT SAVED: it is lost at a restart. Write it in Tunables.Aim.cameraOffset", aimBiasNow())
-                : String.format(java.util.Locale.US, "%+.1f deg (+ = right; D-pad left / right)", aimBiasNow())));
+        // The aim bias now, every loop: the code's number (Tunables.Aim.cameraOffset) + the D-pad's change
+        // (saved on the hub) = the total the aim uses. + = right.
+        robot.everyLoop(() -> {
+            double code = aimBiasCode(), now = aimBiasNow();
+            robot.show("Aim bias", String.format(java.util.Locale.US, "%+.1f %+.1f = %+.1f deg%s",
+                    code, now - code, now, biasSaveFailed ? " NOT SAVED" : ""));
+        });
         robot.launcher.fireOn(g1.rb);                                          // tap: one; hold: keep firing; tap, then hold: spray
         robot.launcher.speedOn(g1.dpadUp, g1.dpadDown);                        // D-pad up / down: flywheel speed, 50 RPM a tap
         g1.lb.tapOrDoubleTap(() -> {                                            // intake: tap on/off, double-tap out
@@ -99,6 +102,12 @@ public class Controls extends ControlMap<Robot> {
     // The aim bias in use now (Tunables.Aim.cameraOffset, with any change from the D-pad or the tuning menu).
     private static double aimBiasNow() {
         for (Tunable t : Tunable.all()) if (t.name().equals("Aim/cameraOffset")) return t.get();
+        return Tunables.Aim.cameraOffset;
+    }
+
+    // The aim bias written in the code (Tunables.Aim.cameraOffset), without the D-pad's saved change.
+    private static double aimBiasCode() {
+        for (Tunable t : Tunable.all()) if (t.name().equals("Aim/cameraOffset")) return t.defaultValue();
         return Tunables.Aim.cameraOffset;
     }
 
