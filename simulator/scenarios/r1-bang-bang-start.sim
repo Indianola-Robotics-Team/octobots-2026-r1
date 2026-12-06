@@ -1,11 +1,11 @@
-# Robot 1 with speedControl BANG_BANG (not tuned: it starts from kF), from START, with a real hub's speed
+# Robot 1 with speedControl BANG_BANG (the Flywheel Tuner's bang numbers, 2026-12-05), from START, with a real hub's speed
 # reading (43 RPM steps, 0.05 s late) and slow loops (20 to 60 ms): it gets to READY and holds the speed.
 robot ../robot.properties
 set tunable Launcher.speedControl BANG_BANG
 set sensor launcher 43 0.05
 set loop 20 60
 init "R1 TeleOp"
-expect screen has "Run the Flywheel Tuner"     # INIT says it is not tuned yet
+expect screen not "Run the Flywheel Tuner"     # tuned: INIT has no "not tuned" warning
 press g1.b                             # RED
 set pose 58 -13 90                     # about 36 in from our HIVE
 start

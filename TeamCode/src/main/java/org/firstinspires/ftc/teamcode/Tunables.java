@@ -71,10 +71,10 @@ public class Tunables {
         public static double maxFiringQueue = DEFAULT;                 // fire presses that may wait (4; 0 = no queue: a press during a shot is ignored)
         public static double ejectRpm = 600;                           // Y double-tap: the low speed that pushes one POLLEN out of the robot (library 600). Tune: just clears the robot
         public static double ejectFeedSec = 0.6;                       // Y double-tap: the feed wheels run only this long, so one POLLEN goes out (feedSec is 1.05). Tune: 2 come out = less, none = more
-        public static double kP = 10;                                    // speed control: push per speed error (10 = the SDK default and last year's; the Finder's 1.47 was too weak: slow to speed and slow to recover after a shot)
-        public static double kI = 0;                                   // speed control: 0 (was 0.147): during the long spin-up it built up and pushed the wheel to about 3500 (aim 2600)
-        public static double kD = 0;                                   // speed control: not used (the Flywheel Finder says kD = 0)
-        public static double kF = 12.08;                               // speed control: steady power (2-weight wheel, 2026-11-21: Wobble Tuner avg +16 at 2630, +27 at 2530; 12.28 sat +55). With kI 0 this alone sets the steady speed: settles ABOVE the target = lower it, BELOW = raise it
+        public static double kP = 100;                                   // speed control: Flywheel Tuner 2026-12-05 (best PID: back at speed 0.34 s after a shot; was 10)
+        public static double kI = 0.02;                                  // speed control: Flywheel Tuner 2026-12-05 (the smallest kI candidate won; it passed the spin-up, the low battery and the driving checks; was 0)
+        public static double kD = 0;                                     // speed control: not used (Flywheel Tuner 2026-12-05: 0)
+        public static double kF = 12.2008;                               // speed control: steady power, Flywheel Tuner 2026-12-05 (was 12.08)
         public static double nominalVolts = 13.0;                      // battery volts kF was found at (Flywheel Finder)
         public static boolean batteryCompensation = true;              // on: with kI 0, kF alone holds the speed, and kF's push changes with the battery (about 120 RPM a volt). Scales kF by nominalVolts / volts. Check READY on a full and a 12.2 V battery
         // TEST BRANCH (group-fire): how the speed is held, and what holding RB does.
@@ -82,6 +82,14 @@ public class Tunables {
         // a steady power near the speed, coast above it). Untuned bang-bang starts from kF; the Flywheel Tuner gives
         // its six bang... lines. Change it only after the Group Shot Tuner says which one scores. Back to today: "PID".
         public static String speedControl = "PID";
+        // Bang-bang numbers (used only when speedControl = "BANG_BANG"): Flywheel Tuner 2026-12-05, best bang-bang
+        // back at speed 0.27 s after a shot.
+        public static double bangKs = 0.943;
+        public static double bangKv = 0.0019129;
+        public static double bangFullBelowRpm = 155;
+        public static double bangCoastAboveRpm = 64;
+        public static double bangHysteresisRpm = 43;
+        public static double bangMaxPower = 1;
         // continuousOnHold: hold RB = aim, wait for READY, then feed all balls with no break (Continuous fire).
         // A tap = one ball, as before. Tap, then hold = SPRAY, as before. Back to the old hold (QUICK shots): false.
         public static boolean continuousOnHold = true;
