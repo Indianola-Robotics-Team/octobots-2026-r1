@@ -110,6 +110,7 @@ public class Tunables {
         public static boolean aimOnFire = true;                        // RB with the HIVE in view: turn to it, then fire
         public static double aimOnFireSec = 0.5;                       // the most RB waits for that turn before it fires anyway
         public static double aimDriveSpeed = 0.5;                      // aim mode (right stick click): drive and strafe at this share of full speed (1 = full)
+        public static double minTurnPower = 0.1;                       // the least turn power: below it the robot stops ~3 deg short (2026-12-06; library 0)
         public static double toleranceDeg = 1.5;                       // aimed = within this many degrees (library 2): the CELL leaves less room from an angle
         public static boolean angleAim = false;                        // aim into the CELL's opening, not at its tags. OFF until tested on the robot (A in TeleOp turns it on to try; then set true here)
         public static double goalFrontIn = 3;                          // the opening is this far in front of the tags under it (from the field CAD)
