@@ -93,6 +93,7 @@ public class Tunables {
         // continuousOnHold: hold RB = aim, wait for READY, then feed all balls with no break (Continuous fire).
         // A tap = one ball, as before. Tap, then hold = SPRAY, as before. Back to the old hold (QUICK shots): false.
         public static boolean continuousOnHold = true;
+        public static double continuousMaxSec = 5;                     // the most time one group feeds (library 3): 3 s fired only 3 of 4 balls (2026-12-06)
     }
 
     public static class Feeder {                                       // "feeder_left" and "feeder_right" in the configuration
