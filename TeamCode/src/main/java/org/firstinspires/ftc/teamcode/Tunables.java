@@ -50,11 +50,11 @@ public class Tunables {
     /** kP and kF are goBILDA's tested numbers for this robot (from their starter code); speedRpm is ours. */
     public static class Launcher {                                     // "launcher" in the configuration
         public static double speedRpm = 2630;                          // TeleOp and autos 2-3 shot speed (auto 1 has its own; goBILDA had 2679)
-        // MEASURED (2026-11-21, the team's last table): 27 to 45 in. Only measured rows here.
+        // MEASURED (2026-12-06, Group Shot Tuner; 45 in 3% slower, 40 in between): 27 to 45 in. Only measured rows here.
         // Closer than 27 or farther than 45: the library continues the line of the two end rows by itself
         // (extendTableEnds), never past extendMaxRpm. The Driver Station then says "estimated".
         // Add a measured row at either end and the estimate moves with it: nothing else to work out.
-        public static double[][] speedByDistance = {{27,2500},{32,2550},{35,2615},{41,2780},{45,2918}};
+        public static double[][] speedByDistance = {{27,2450},{30,2450},{32,2550},{36,2615},{40,2595},{45,2731}};
         public static boolean extendTableEnds = true;                  // continue the table past its first and last rows (library: false)
         public static double extendMaxRpm = 4800;                      // an estimate never asks more than this (the 6000 RPM motor with our 2-weight wheel)
         public static double stepRpm = 50;                             // speed change per D-pad press (library default 100)
@@ -111,7 +111,7 @@ public class Tunables {
         public static boolean aimOnFire = true;                        // RB with the HIVE in view: turn to it, then fire
         public static double aimOnFireSec = 0.5;                       // the most RB waits for that turn before it fires anyway
         public static double aimDriveSpeed = 0.5;                      // aim mode (right stick click): drive and strafe at this share of full speed (1 = full)
-        public static double minTurnPower = 0.1;                       // the least turn power: below it the robot stops ~3 deg short (2026-12-06; library 0)
+        public static double minTurnPower = 0.13;                      // the least turn power: 0.1 sometimes stopped ~2 deg short, 0.15 twitchy (2026-12-06; library 0)
         public static double toleranceDeg = 1.5;                       // aimed = within this many degrees (library 2): the CELL leaves less room from an angle
         public static boolean angleAim = false;                        // aim into the CELL's opening, not at its tags. OFF until tested on the robot (A in TeleOp turns it on to try; then set true here)
         public static double goalFrontIn = 3;                          // the opening is this far in front of the tags under it (from the field CAD)
