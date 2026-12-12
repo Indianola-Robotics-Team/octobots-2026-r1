@@ -17,8 +17,9 @@ wait 0.5
 expect robot x = -62 0.3
 expect robot y = -11.2 0.3
 expect robot heading = -90 1               # the front (the ramp) facing the HIVE
-expect shape intake_arm = 85 0.1
+expect shape intake_arm = 220 0.1          # r1a: the intake is fixed (no hinge, no deploy servo)
 start
+expect within 1 motor intake power > 0.9  # r1a: the intake runs from START, and while it fires
 wait 14
 expect launched = 0                        # it waits for our partner (15 s)
 expect within 25 launched >= 4

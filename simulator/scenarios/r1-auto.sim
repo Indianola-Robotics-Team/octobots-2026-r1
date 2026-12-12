@@ -17,12 +17,11 @@ expect robot x = 51.6 0.3                    # the start spot (RED: the simulato
 expect robot y = -58.5 0.3                # back-left corner on the red wall (G304)
 expect robot heading = 37.8 1              # the front (the ramp) aimed at the HIVE's up CELL
 expect stored = 4                          # four preloaded
-expect shape intake_arm = 85 0.1           # folded (inside the 18 in cube)
+expect shape intake_arm = 220 0.1          # r1a: the intake is fixed (no hinge, no deploy servo)
 start
-expect within 1 shape intake_arm = 85 0.1  # still folded: it would fall onto the wall here
+expect within 1 motor intake power > 0.9  # r1a: the intake runs from START, and while it fires
 expect within 12 launched >= 4             # all four fired
 expect stored = 0
-expect within 20 shape intake_arm = 220 0.1   # pushed over during the park (after the extra tries; the ball takes only 3% of the wheel speed, so feeds run their full time)
 expect within 20 screen has "To the LOADING ZONE"   # the last step is running...
 expect time < 25                           # ...well inside the 30 s (seconds since START)
 expect within 5 phase STOPPED              # and the autonomous ends by itself

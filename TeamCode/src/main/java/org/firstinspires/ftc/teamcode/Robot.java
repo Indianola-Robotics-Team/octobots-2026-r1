@@ -13,24 +13,24 @@ import com.crossbotics.ftchelper.robot.RobotDefinition;
 import com.crossbotics.ftchelper.robot.Shape;
 
 /**
- * Robot 1, version 1 (file 1 of 5): WHAT is on the robot. A goBILDA Strafer chassis (mecanum wheels: it
- * also drives sideways), a folding intake that a servo pushes over at START, tubing rollers, two corner
- * spinners, a flywheel fed by two Gecko feed wheels, and a Logitech webcam. POLLEN only. FRONT = the launcher (shots go up a front ramp).
+ * Robot 1, version 1a (file 1 of 5): WHAT is on the robot. A goBILDA Strafer chassis (mecanum wheels: it
+ * also drives sideways), a fixed intake (no hinge since r1a), tubing rollers, two corner spinners, a
+ * launcher stop (a servo flap in front of the launcher), a flywheel fed by two Gecko feed wheels, and a
+ * Logitech webcam. POLLEN only. FRONT = the launcher (shots go up a front ramp).
  * Sizes and places in mm: forward, left, up from the chassis middle on the tiles, or from the shape it rides on.
  * "est." = an estimate (CAD or photos): measure ours. More: https://crossbotics.com/teams/8938-octobots/build/
  */
 public class Robot extends RobotDefinition {
-    public Positioner intakeDeploy;
+    public Positioner launcherStop;
     public Intake intake;
     public Launcher launcher;
     public Camera camera;
 
-    /** Push the intake over right after START? An autonomous that starts against a wall sets it false. */
-    public boolean deployAtStart = true;
-
     /** Spin the flywheel up right after START? A launching autonomous sets it true: the heavy wheel needs
      *  seconds to reach speed, so it must not start only when the first fire step begins. */
     public boolean spinAtStart = false;
+
+    private boolean intakeOnForShots = false;   // the intake was off, and the shots turned it on
 
     @Override
     protected void define() {
@@ -47,16 +47,11 @@ public class Robot extends RobotDefinition {
         chassisMm(432, 440, 80);
         heightMm(305);
 
-        // The deploy servo: pushes the folded intake over at START. optional(): the robot runs without it.
-        // "intake_deploy" = the servo's name in the robot configuration. Its numbers: Tunables.IntakeDeploy.
-        intakeDeploy = add(Positioner.servo("intake_deploy").part("gobilda-2000-speed").optional()
-                .looks(Shape.arm().name("deploy_kicker").atMm(-120, -130, 150).sizeMm(50, 15, 15)
-                        .angle("stowed", 90).angle("deployed", 150).note("est.")));
-
-        // The intake, at the BACK: a 117 RPM motor. Its arm folds up (85°) and falls back onto its stop (220°; 180 = level back).
+        // The intake, at the BACK: a 117 RPM motor. Since r1a it is fixed (no hinge, no deploy servo): it sits
+        // where the old hinged arm came to rest (220°; 180 = level back). est.: measure its angle.
         // It has four shapes: each goes in a Java variable first; then looks(...) lists them.
         Shape intakeArm = Shape.arm().name("intake_arm").atMm(-120, 0, 150).sizeMm(95, 240, 15)
-                .range(85, 220).startAt(85).dropsWhen(intakeDeploy, "deployed", 220).note("est.");
+                .passive().range(219, 220).startAt(220).note("est.");   // 219: the simulator needs a range; it does not move
         // The main roller: soft tubing rollers, 90 and 60 mm, on a 240 mm shaft.
         Shape roller = Shape.roller("offset-tubing-90", "offset-tubing-60").name("roller").on("intake_arm")
                 .atMm(88, 0, 0).lengthMm(240).soft().note("est.");
@@ -66,8 +61,16 @@ public class Robot extends RobotDefinition {
         Shape rightSpinner = Shape.roller("gobilda-boot-72-rex").name("right_spinner").on("intake_arm")
                 .atMm(139, -156, 47).axis("up").tiltDeg(-40).lengthMm(25).note("est.");
         // "intake" = the motor's name in the robot configuration. Its numbers: Tunables.Intake.
-        intake = add(Intake.motor("intake").part("gobilda-5203-117").holds(4)
+        // onAtStart(): it runs in from START (TeleOp and autos): nothing has to fold it out first.
+        intake = add(Intake.motor("intake").part("gobilda-5203-117").holds(4).onAtStart()
                 .looks(intakeArm, roller, leftSpinner, rightSpinner));
+
+        // The launcher stop (r1a): a servo lifts and drops a flap in front of the launcher. UP = it blocks the
+        // POLLEN, so the running intake cannot push one into the launcher. DOWN = open: pieces pass to the feed
+        // wheels. It is DOWN only while the launcher fires (or ejects); see everyLoop below.
+        // "launcher_stop" = the servo's name in the robot configuration (TODO: confirm the name we used).
+        // Its numbers: Tunables.LauncherStop (up, down, travelSec). optional(): the robot runs without it.
+        launcherStop = add(Positioner.servo("launcher_stop").optional());
 
         // The camera: a Logitech webcam on a USB port. "Webcam 1" = its name in the robot configuration.
         // goal(...): the HIVE it looks for (our alliance's, chosen in INIT). autoExposure(): at INIT it tries a few
@@ -101,6 +104,9 @@ public class Robot extends RobotDefinition {
                 .feedWheelOutWith(intake)   // the intake pushing out turns both feed wheels backward too
                 .speedFromDistance(camera)   // wheel speed from Tunables.Launcher speedByDistance and the camera's distance
                 .spinAtStart()   // at speed from START and between shots, ready to fire (B switches it off)
+                // No piece is fed until the launcher stop is DOWN and has had its travelSec to get there.
+                // (SPRAY does not wait for checks: its first piece may meet the flap still dropping.)
+                .requireReady("launcher stop down", () -> launcherStop.isAt("down") && launcherStop.isDone())
                 .looks(launcherSlide, flywheel)
                 .shotAngle(67));   // 67° up from the floor, out of the front: the printed A2 curved hood (octobots-2026 r1_shooter)
 
@@ -108,12 +114,27 @@ public class Robot extends RobotDefinition {
         fixed(Shape.box("tower").atMm(88, 0, 40).sizeMm(48, 184, 264),
               Shape.box("ramp").atMm(180, 0, 200).sizeMm(120, 150, 10).tiltDeg(67));   // the A2 hood's exit, 67° up toward the front, like the shots (est. place)
 
-        // Right after START, push the intake over (the library moves nothing in INIT: its safety choice).
-        // Not now (an autonomous with its back on the wall): hold the servo at "stowed" from START. A servo with
-        // no command has no power, so it cannot hold the folded intake, and the intake fell over backward.
-        // A launching autonomous (spinAtStart) also starts the flywheel here.
-        atStart(() -> deployAtStart ? Actions.deployIntake(this)
-                : Action.named("Intake stays folded (the autonomous deploys it)")
-                        .then(() -> intakeDeploy.goTo("stowed"), () -> { if (spinAtStart) launcher.spinUp(); }));
+        // At START: the launcher stop goes UP (it blocks). A launching autonomous (spinAtStart) also starts the flywheel.
+        // The library moves nothing in INIT (its safety choice): the stop moves first at START.
+        atStart(() -> Action.named("Launcher stop up")
+                .then(() -> launcherStop.goTo("up"), () -> { if (spinAtStart) launcher.spinUp(); }));
+
+        // Every loop after START (never in INIT), while the launcher fires: a tap, the tap queue, hold RB (a group), SPRAY, an eject, or an
+        // autonomous's fireAction. isShooting() stays true until the last queued shot is fed.
+        // - The launcher stop is DOWN; at all other times UP.
+        // - The intake runs in, to push the POLLEN up to the feed wheels. If the driver had it off, it goes
+        //   off again after the shots. Pushing out (LB double-tap) still wins.
+        everyLoop(() -> {
+            boolean firing = launcher.isShooting() || launcher.isEjecting();
+            String want = firing ? "down" : "up";
+            if (!launcherStop.isAt(want)) launcherStop.goTo(want);
+            if (firing && !intake.isRunning()) {
+                intake.in();
+                intakeOnForShots = true;
+            } else if (!firing && intakeOnForShots) {
+                intakeOnForShots = false;
+                if (intake.isRunning() && !intake.isPushingOut()) intake.stop();
+            }
+        });
     }
 }

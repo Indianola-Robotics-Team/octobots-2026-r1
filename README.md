@@ -22,7 +22,7 @@ All in `TeamCode/src/main/java/org/firstinspires/ftc/teamcode/`:
 | `Robot.java` | what is on the robot: each part's name in the robot configuration, its catalog part, how it looks and where it sits |
 | `Tunables.java` | every number, one section per part |
 | `Controls.java` | the buttons, and the TeleOp ("R1 TeleOp") |
-| `Actions.java` | steps that use several parts (deploy the intake); firing all is the library's `robot.launcher.fireAllAction()` |
+| `Actions.java` | steps that use several parts (a steady wheel before an auto's shot); firing all is the library's `robot.launcher.fireAllAction()` |
 | `autos/` | five autonomous programs: **R1 Right Corner: Launch, Park Right**, **R1 Right Wall: Launch, Park Right**, **R1 Left Wall: Wait, Launch, Park Left**, **R1 Left Corner: Wait for Tip, Launch, Park**, **R1 Basic Move** (below) |
 
 How the library works: `ftc-helper-lib/docs/modules/robot.md`; short "how do I...?" answers:
@@ -33,7 +33,7 @@ every check and finder for this robot in one menu: D-pad up/down to pick, **A** 
 STOP, then INIT, for the next one. For robot 1 it lists the **Hardware Check** (every device found, each
 motor turns, the IMU), the **Motor Direction Check** (robot on a block: X = front left, Y = front right,
 A = back left, B = back right; each wheel must roll toward the launcher, with our drive's directions from
-`Robot.java`), the **Servo Finder** (the deploy servo's positions), the **Flywheel Finder** (the
+`Robot.java`), the **Servo Finder** (the launcher stop's positions), the **Flywheel Finder** (the
 launcher's kP..kF), the **Flywheel Tuner** (no balls: compares PID and bang-bang speed control, on a full and
 a low battery), the **Feed Time Finder** (the feed wheels' `feedSec`, from test shots), the **Drive Tuner** (the wheel size and the strafe correction, for the autonomous), the **Shot Tuner** (the shot
 table: the speed for each distance) and the **Group Shot Tuner** (real balls: groups of 4 at 27, 36 and 45 in
@@ -48,17 +48,17 @@ How: [Tuning](https://crossbotics.com/ftc-helper/docs/tuning/).
 
 A goBILDA **Strafer** chassis (3209-0001-0007): four 312 RPM motors and 104 mm GripForce **mecanum**
 wheels (wheels with small rollers at 45 degrees), so the robot can also **strafe** (drive sideways without
-turning). On it: an intake that folds up at the start and is pushed over by a servo at START (then gravity
-holds it on a hard stop), Offset surgical tubing rollers (90 mm and 60 mm taking turns), two goBILDA 72 mm
+turning). On it: a fixed intake (r1a: no hinge and no deploy servo; it runs from START), Offset surgical tubing rollers (90 mm and 60 mm taking turns), two goBILDA 72 mm
 Boot-Wheel spinners at the intake's corners driven from the intake through miter gears, a flywheel on a
-sliding mount, a feeder (two **feed wheels**, one on each side of the POLLEN: Gecko wheels on two goBILDA
+sliding mount, a **launcher stop** (r1a: a servo flap in front of the launcher: UP blocks the POLLEN, so
+the running intake cannot push one in; DOWN only while the launcher fires), a feeder (two **feed wheels**, one on each side of the POLLEN: Gecko wheels on two goBILDA
 Speed servos set to spin, turning opposite ways; they squeeze each POLLEN into the flywheel), and a ramp that
 sends shots out. Robot 1 handles **POLLEN only**.
 
 **The FRONT is the launcher end** (since 2026-11-04): shots go up the ramp out of the front, and the
 intake is at the back. Driving forward = launcher first. Device names: `front_left`, `front_right`,
 `back_left`, `back_right` (the drive motors, with the launcher as the front), `imu`, `intake`,
-`intake_deploy` (the deploy servo), `launcher`, `feeder_left` and `feeder_right` (the two feed wheel servos,
+`launcher_stop` (the launcher stop servo, r1a: confirm the name), `launcher`, `feeder_left` and `feeder_right` (the two feed wheel servos,
 each a CONTINUOUS ROTATION SERVO in the configuration; they replace `feeder_wheel` and `feeder_arm`), `Webcam 1` (the Logitech webcam, on a USB port: add it
 with Scan in the configuration; the right stick click turns auto-aim on and off, and RB turns to the HIVE before it fires). **A Control Hub set up with the old names**
 (when the intake was the front): keep every wire in its port and swap the four drive names: old
@@ -70,16 +70,17 @@ slow** (the further you pull it, the slower, like last season); **left stick
 click reverse drive** on/off (the back is the front; two buzzes = on). Field-centric (forward = away from the
 driver, not vetted yet): hold **RT**, then click the right stick. **LB** intake on/off,
 double-tap LB pushes out until the next tap (both feed wheels turn backward too; the intake starts by itself
-once it is deployed). The flywheel spins up at START and stays at speed. **B** switches it off and on; off,
+at START, and runs in while the launcher fires, even when switched off). The launcher stop is down while the
+launcher fires (a tap, the tap queue, a held RB, SPRAY, an eject, an auto's shots) and up at all other times. The flywheel spins up at START and stays at speed. **B** switches it off and on; off,
 **RB** still fires (it spins up, fires, and switches off again). **RB** (test branch, `continuousOnHold = true`):
 a **tap** fires one POLLEN; **hold** = Continuous fire: the robot turns to the HIVE, waits until it is aimed
 and the wheel is READY, then feeds every POLLEN with no break until you let go (letting go stops the feed at
 once; no goal, not aimed or not READY: nothing feeds, and the screen says why); **tap, then press and hold**:
 SPRAY, as fast as it can, also in the last 5 s. Back to the old hold (repeated quick shots): set
 `continuousOnHold = false` in `Tunables.Launcher`. D-pad up/down flywheel speed
-(50 RPM a press). **X** deploys the intake again. **BACK** pauses
+(50 RPM a press). **BACK** pauses
 everything (again: go on). **GUIDE** shows this map (hold GUIDE 1 s after START, PRACTICE profile: the
-tuning menu). Free: A, D-pad right and left. Both gamepads buzz at 1:00, 1:40 and 1:59.
+tuning menu). Free: X. Both gamepads buzz at 1:00, 1:40 and 1:59.
 **The shot table** (`Tunables.Launcher.speedByDistance`): only the 5 measured rows, 27 to 45 in
 (`{27,2500},{32,2550},{35,2615},{41,2780},{45,2918}`). Closer than 27 or farther than 45, the library continues
 the line of the two end rows by itself (`extendTableEnds = true`), never past `extendMaxRpm = 4800`; the
@@ -89,9 +90,9 @@ the Group Shot Tuner says bang-bang scores better.
 **Four pieces at most** (rule G407): nothing in the code stops the intake at 4 (`holds(4)` only tells
 the simulator), so the driver taps **LB** (intake off) when the robot is full.
 
-**Still estimates (marked "est." in Robot.java):** the Strafer's sizes (chassis box, track, wheelbase), the intake's hinge and arm, the spinners' place (goBILDA
+**Still estimates (marked "est." in Robot.java):** the Strafer's sizes (chassis box, track, wheelbase), the intake's place and angle, the spinners' place (goBILDA
 72 mm Boot-Wheels, flush with the roller and low, from photos; the roller's tubing is soft in the simulator), the
-deploy servo's arm, the flywheel slide, the ramp, the shot angle. Measure the robot and replace them.
+flywheel slide, the ramp, the shot angle. Measure the robot and replace them.
 **Still to find on the robot**, in this order:
 1. **Tune and check > Hardware Check**: every device found, each motor and servo turns. Then
    **Tune and check > Motor Direction Check** (robot on a block): all four drive wheels roll toward the launcher.
@@ -103,9 +104,9 @@ deploy servo's arm, the flywheel slide, the ramp, the shot angle. Measure the ro
    goBILDA says clockwise, but the mounting decides). Find each end in small steps until the part JUST
    touches; a humming servo is pushing: back off at once. Then save each position with A. Full steps:
    [A new servo part, step by step](https://crossbotics.com/ftc-helper/docs/tuning/03-servo-finder/#a-new-servo-part-step-by-step).
-3. The deploy servo's positions with **Tune and check > Servo Finder** (`Tunables.IntakeDeploy`: `stowed`,
-   `deployed`). `travelSec` is the time for a full 0-to-1 move (now from the servo's catalog speed):
-   keep it, or time the push and divide by `deployed - stowed`.
+3. The launcher stop's positions with **Tune and check > Servo Finder** (`Tunables.LauncherStop`: `up`,
+   `down`; now PLACEHOLDERS). `travelSec` is the time for a full 0-to-1 move: a shot waits
+   `travelSec x (up - down)` for the flap to drop. Time the drop and divide by `up - down`.
 4. The flywheel's numbers with **Tune and check > Flywheel Finder** (`Tunables.Launcher` kP..kF: today goBILDA's).
    Then the feed wheels (`Tunables.Feeder`). First check the direction: set `feedSec` to 2, fire with no
    POLLEN, and watch both wheels pull in. Both pull out: add `.reversed()` to the feeder in Robot.java. One
@@ -128,8 +129,8 @@ from its own wall (the field is turned, not mirrored). Right and left: as our dr
 Every launch program turns to the goal with the camera first (`aimAtGoal`, 2 s at most), like the right stick
 click in TeleOp, then fires from its start spot. The aim turns the robot a few degrees, so before the park
 moves it turns back to its start heading (`turnTo(..., 0, ...)`): the moves were measured from that heading.
-Then it pushes the intake over WHILE it drives away from the
-wall (at START it would fall onto the wall: `Robot.deployAtStart = false`). The mecanum wheels slide the
+The intake runs from START (r1a: it is fixed), and the
+launcher stop is down only while it fires. The mecanum wheels slide the
 robot to the zone. PARK counts with any part of the robot over the zone's tape, so each one ends BESIDE
 the zone, only its corner over the zone's corner: the zone stays free for our partner.
 
@@ -203,7 +204,7 @@ in all three. The left one first drops four POLLEN into the up CELL, to tip the 
    remake the robot file, and run the hit rate from each start spot (simulator page: Hit rate).
 2. Then the speeds: the autos use the TeleOp's shot table (`Tunables.Launcher.speedByDistance`). If a
    start spot shoots long or short, fix the table row for that distance.
-3. That the four preloads fire with the intake still folded up.
+3. That the four preloads fire with the intake running and the launcher stop dropping for each shot.
 4. The drive: the Drive Tuner (Tune and check) first (the inches are only right on a tuned robot), then
    check each end spot: at least 2 in from the wall, its corner over the LOADING ZONE. If not, open the auto
    in the auto builder, drag its end point, and paste the Java back.
@@ -261,16 +262,15 @@ and the three autonomous programs (each fires all four, then parks in the LOADIN
 ./gradlew :sim:scenario -Pfile=../simulator/scenarios/r1-auto-left.sim
 ```
 
-No fold-out servo on the robot yet? Nothing to change: `intake_deploy` is `optional()` in `Robot.java`.
-Leave it out of the robot configuration: INIT says it is off (at events a loud `!!` warning), the intake
-is put down by hand before the match and starts at START, and X does nothing. Add it to the configuration
-when the servo is on, and run the **Servo Finder** (Tune and check) before any TeleOp. Note: with the intake down, the
-robot may be too long for the 18 in start cube; check it in a sizing box. `r1-no-deploy-servo.sim`
-checks this (`set device intake_deploy missing`); in the browser simulator, add `missing = intake_deploy`
-to the robot file.
+No launcher stop servo on the robot yet? Nothing to change: `launcher_stop` is `optional()` in `Robot.java`.
+Leave it out of the robot configuration: INIT says it is off, and the launcher fires without waiting for it.
+When the servo is on, add it to the configuration and run the **Servo Finder** (Tune and check): write its
+`up` and `down` in `Tunables.LauncherStop` (the numbers there now are placeholders). `r1-no-launcher-stop.sim`
+checks this (`set device launcher_stop missing`); `r1-launcher-stop.sim` checks that the flap is down only
+while the launcher fires, and that the intake runs while it fires.
 
 ```bash
-./gradlew :sim:scenario -Pfile=../simulator/scenarios/r1-no-deploy-servo.sim
+./gradlew :sim:scenario -Pfile=../simulator/scenarios/r1-no-launcher-stop.sim
 ```
 
 No feeder on the robot? The feeder is `optional()` too: leave `feeder_left` and `feeder_right` out of the

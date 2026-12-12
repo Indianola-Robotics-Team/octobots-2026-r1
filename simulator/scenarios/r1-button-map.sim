@@ -5,7 +5,7 @@ expect screen has "intake on/off; double-tap: out until tapped"
 expect screen has "flywheel on/off"
 expect screen has "reverse drive on/off"
 expect screen has "auto-aim on/off"
-expect screen has "deploy intake"
+expect screen not "deploy intake"           # r1a: no deploy servo, X is free
 expect screen has "camera: lighting test again"
 stop
 expect error none

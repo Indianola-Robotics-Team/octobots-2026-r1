@@ -16,7 +16,7 @@ import org.firstinspires.ftc.teamcode.Robot;
  * Route: turn to the goal with the camera (aimAtGoal), fire all four,
  * from the start spot at the shot table's speed for the camera's distance (before: Tunables.Launcher.speedRpm, the usual
  * shooting spot). It turns back to the start heading (turnTo 0), so the park moves go where they were
- * measured. Then it pushes the intake over while it slides off the wall toward ours, and slides past
+ * measured. Then it slides off the wall toward ours, and slides past
  * the HIVE's frame to the right corner of the LOADING ZONE (no turns): only its corner is over the zone's
  * corner, which is a PARK.
  * Plain numbers, the way the auto builder writes them, so the builder can open this file ("Start from
@@ -32,7 +32,6 @@ public class RightWallLaunchAndPark extends Auto<Robot> {
     @Override
     protected void steps(Steps s, Robot robot) {
         robot.spinAtStart = true;      // the flywheel starts at START: at speed by the first shot
-        robot.deployAtStart = false;   // the back is on the wall: the intake is pushed over while it drives away
         s.start("Back on R wall, 3rd tile, centred, facing HIVE", 62, -11.8, 90)
          .aimAtGoal("Aim at the up CELL", 2)   // the camera turns the robot to the goal (2 s at most; not seen: it goes on)
          .action(Actions.steadyWheel(robot, STEADY_SEC), 4)   // the wheel at a steady speed first (not still speeding up)
@@ -55,7 +54,6 @@ public class RightWallLaunchAndPark extends Auto<Robot> {
          .action(Actions.steadyWheel(robot, STEADY_SEC), 4)
          .action(robot.launcher.fireAction(1), 3)
          .parkWithSeconds(10)
-         .alongside(Actions.deployIntake(robot))
          .turnTo("Back to the start heading", 0, 0.5)   // the aim turned it a little: the park moves need the start heading
          //.move("Off the wall", 42.8, 52, 0.6)   // was 35.8: +7 in because it came up short. Strafing left may slip more than right (the Drive Tuner tests right only). After a left strafe test, put back 35.8
          //.move("To the LOADING ZONE", 64.1, 12, 0.6);

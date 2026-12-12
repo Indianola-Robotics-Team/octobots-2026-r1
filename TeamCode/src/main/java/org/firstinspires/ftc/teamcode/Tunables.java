@@ -4,7 +4,7 @@ import static com.crossbotics.ftchelper.robot.Starting.*;
 
 /**
  * Robot 1, version 1 (file 2 of 5): the NUMBERS, one section per part. A section's name is the part's
- * name in the robot configuration in CamelCase: "intake_deploy" reads IntakeDeploy.
+ * name in the robot configuration in CamelCase: "launcher_stop" reads LauncherStop.
  *
  * DEFAULT = "use the library's starting value" (the number in brackets in each comment). MEASURE =
  * "a number only our robot can give": INIT stops until we write it.
@@ -40,11 +40,15 @@ public class Tunables {
         public static double outPower = DEFAULT;                       // power pushing pieces out (0.7)
     }
 
-    /** MEASURE: INIT stops until the Servo Finder gives these two numbers (a guess could break the servo). */
-    public static class IntakeDeploy {                                 // "intake_deploy" in the configuration
-        public static double stowed = 0.64;                            // intake folded (Servo Finder)
-        public static double deployed = 0.5;                           // intake pushed over (Servo Finder)
-        public static double travelSec = DEFAULT;                      // a full 0-to-1 move, seconds (servo's speed)
+    /**
+     * The launcher stop (r1a): the flap in front of the launcher. PLACEHOLDERS: up and down are guesses, not
+     * measured. Before the robot runs, find both with the Servo Finder (Tune and check) and write them here:
+     * a wrong number can push the flap into the frame and strain the servo.
+     */
+    public static class LauncherStop {                                 // "launcher_stop" in the configuration
+        public static double up = 0.5;                                 // PLACEHOLDER: flap up, blocks the POLLEN (Servo Finder)
+        public static double down = 0.3;                               // PLACEHOLDER: flap down, POLLEN pass to the launcher (Servo Finder)
+        public static double travelSec = 0.6;                          // PLACEHOLDER: a full 0-to-1 move, seconds. A shot waits this share of it for the flap to drop (0.2 of travel = 0.12 s here)
     }
 
     /** kP and kF are goBILDA's tested numbers for this robot (from their starter code); speedRpm is ours. */

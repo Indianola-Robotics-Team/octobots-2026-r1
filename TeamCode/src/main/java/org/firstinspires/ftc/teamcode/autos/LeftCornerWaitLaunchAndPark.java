@@ -21,8 +21,7 @@ import org.firstinspires.ftc.teamcode.Robot;
  *
  * Route: wait for the goal (no time limit: until the park time), turn to it with the camera, fire two (the
  * speed from the shot table and the camera's distance, about 64 in), all four. parkWithSeconds(4): the last 4 s are for the park,
- * so a late tip still leaves time to park (the shots are cut short instead). Then it pushes the intake over
- * while it drives 12 in out of the corner, turning to face right: only its corner is over the zone's corner,
+ * so a late tip still leaves time to park (the shots are cut short instead). Then it drives 12 in out of the corner, turning to face right: only its corner is over the zone's corner,
  * which is a PARK, and the zone stays free.
  * Plain numbers, the way the auto builder writes them, so the builder can open this file ("Start from
  * one of your autos") and show it on the map. moveWithTurn's direction and heading count from the START
@@ -36,7 +35,6 @@ public class LeftCornerWaitLaunchAndPark extends Auto<Robot> {
     @Override
     protected void steps(Steps s, Robot robot) {
         robot.spinAtStart = true;      // the flywheel starts at START: at speed by the first shot
-        robot.deployAtStart = false;   // the back is in the corner: the intake is pushed over while it drives away
         s.start("Back corner in L corner, front at HIVE", -58.4, -58.4, -44.7)
          .waitForGoal("Wait for the tip")
          .aimAtGoal("Aim at the up CELL", 2)
@@ -60,7 +58,6 @@ public class LeftCornerWaitLaunchAndPark extends Auto<Robot> {
          .action(Actions.steadyWheel(robot, STEADY_SEC), 4)
          .action(robot.launcher.fireAction(1), 3)
          .parkWithSeconds(4)
-         .alongside(Actions.deployIntake(robot))
          .moveWithTurn("To the LOADING ZONE", 12, -21, -45.3, 0.6);
     }
 

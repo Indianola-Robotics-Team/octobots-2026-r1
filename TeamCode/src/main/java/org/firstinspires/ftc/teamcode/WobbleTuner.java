@@ -21,13 +21,14 @@ import java.util.Locale;
  * After 10 s of wobble and 5 shots it says which readyBandRpm and shotDropRpm can work (Tunables.Launcher).
  *
  * SAFETY: nothing moves until a fresh press. It is a finder, not a TeleOp: the robot's START actions (the
- * intake folding out, the flywheel spinning up) do not run, and it never turns the robot to aim.
+ * flywheel spinning up) do not run, and it never turns the robot to aim. The launcher stop (flap) is down
+ * while the flywheel spins here (so RB never waits for it), and up when it is off.
  *
  * Buttons (gamepad 1):
  * - B: the flywheel on / off, at the shot table's speed for 36 in.
  * - D-pad up / down: the speed +/- 50 RPM.
  * - RB: fire one ball (it waits until the wheel is at speed).
- * - X: the intake folds out and runs / stops.
+ * - X: the intake runs / stops.
  * - A: clear the numbers (start a new measurement, e.g. after a speed change).
  * - The sticks drive. GUIDE (or START held 1 s): help, and everything stops.
  * Run it on the battery you will use in the match: the numbers change with the battery.
@@ -44,6 +45,7 @@ public class WobbleTuner extends FinderOpMode {
     private DriverControls driving;
     private boolean spinning = false;           // B turned the flywheel on
     private boolean intakeOn = false;           // X turned the intake on
+    private boolean stopMoved = false;          // the launcher stop got its first command (after B)
 
     private double speed = Double.NaN;          // the speed asked for (RPM)
     // The wobble: the speed minus the target, every reading while settled with no ball (RPM).
@@ -98,7 +100,7 @@ public class WobbleTuner extends FinderOpMode {
     protected void showInit(RobotTelemetry t) {
         t.warn("{B} spins the flywheel. {B} again = stop.");
         t.warn("{RB} SHOOTS. Safety glasses. Nobody in front.");
-        t.warn("{X} folds out and runs the intake.");
+        t.warn("{X} runs the intake.");
         t.warn("The sticks drive. Let go = stop.");
         t.text("R1 Wobble Tuner: how steady is the flywheel,");
         t.text("and how much does one ball slow it?");
@@ -125,7 +127,6 @@ public class WobbleTuner extends FinderOpMode {
     private void toggleIntake() {
         intakeOn = !intakeOn;
         if (intakeOn) {
-            robot.intakeDeploy.goTo("deployed");
             robot.intake.in();
         } else {
             robot.intake.stop();
@@ -142,11 +143,15 @@ public class WobbleTuner extends FinderOpMode {
             part.spinUp();
         }
         part.update();
-        // Only the two intake parts, and only after X: the rest of the robot stays still.
-        if (intakeOn) {
-            if (robot.intakeDeploy.isPresent()) robot.intakeDeploy.update();
-            if (robot.intake.isPresent()) robot.intake.update();
+        // The launcher stop: down while the flywheel spins (pieces may pass), up when it is off. Only after a
+        // first press (B): nothing moves before that.
+        if (spinning || stopMoved) {
+            robot.launcherStop.goTo(spinning ? "down" : "up");
+            stopMoved = true;
+            if (robot.launcherStop.isPresent()) robot.launcherStop.update();
         }
+        // The intake only after X: the rest of the robot stays still.
+        if (intakeOn && robot.intake.isPresent()) robot.intake.update();
         measure();
     }
 

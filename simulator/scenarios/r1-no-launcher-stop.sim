@@ -1,16 +1,14 @@
-# Robot 1 with NO deploy servo in the robot configuration (it is optional() in Robot.java): the intake
-# is put down by hand before the match, so it starts down. INIT goes on with a note, the intake starts
-# at START, X (deploy) is off, it picks up a POLLEN, and a piece is fired.
+# Robot 1 (r1a) with NO launcher stop servo in the robot configuration (it is optional() in Robot.java):
+# INIT goes on with a note, the intake starts at START, it picks up a POLLEN, and a piece is still fired
+# (the "launcher stop down" check passes when the servo is missing: nothing to wait for).
 # Run it: the "Simulator tests" button in Android Studio (all tests), or from the ftc-helper-lib folder:
-#   ./gradlew :sim:scenario -Pfile=../simulator/scenarios/r1-no-deploy-servo.sim
+#   ./gradlew :sim:scenario -Pfile=../simulator/scenarios/r1-no-launcher-stop.sim
 robot ../robot.properties
-set device intake_deploy missing       # not in the configuration (from this INIT)
+set device launcher_stop missing       # not in the configuration (from this INIT)
 init "R1 TeleOp"
-set pose 56 40 -180                    # open floor: the intake (at the back) drops clear of the blue wall
-expect error none                      # no "No Servo named intake_deploy" at INIT
+set pose 56 40 -180                    # open floor
+expect error none                      # no "No Servo named launcher_stop" at INIT
 expect screen has "not in the configuration"   # INIT says the part is off
-expect shape intake_arm = 220 0.1      # down from the start (put down by hand)
-print size                             # the start cube: see the team page
 start
 expect within 1 motor intake power > 0.9   # the intake starts at START
 set preload off

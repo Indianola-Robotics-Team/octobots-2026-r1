@@ -3,7 +3,7 @@ robot ../robot.properties
 init "R1 TeleOp"
 set pose 56 40 -180                    # open floor: the intake (at the back) drops clear of the wall
 start
-expect within 3 motor intake power > 0.9   # deployed: the intake runs in
+expect within 3 motor intake power > 0.9   # the intake runs in from START
 wait 0.5
 press g1.lb                            # tap: off
 expect within 1 motor intake power = 0 0.01

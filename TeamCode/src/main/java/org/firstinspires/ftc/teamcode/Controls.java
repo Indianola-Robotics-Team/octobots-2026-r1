@@ -13,8 +13,9 @@ import com.crossbotics.ftchelper.tuning.Tunable;
  *   click: reverse drive on/off (the intake end is the front). Right stick click: auto-aim on/off (the
  *   robot turns to the HIVE; it turns on only with the HIVE in view; move the turn stick to turn by hand).
  *   The gamepad buzzes when the aim is close. Field-centric: hold RT, then click the right stick (not vetted yet)
- * - the intake runs once it is deployed (just after START). LB: intake on / off. Double-tap LB: push pieces
- *   out, until LB is tapped again (then it runs in).
+ * - the intake runs from START (it is fixed: no deploy since r1a). LB: intake on / off. Double-tap LB: push
+ *   pieces out, until LB is tapped again (then it runs in). While the launcher fires it runs in anyway.
+ * - the launcher stop (a flap) is down only while the launcher fires; up (blocking) at all other times
  * - the flywheel spins from START and stays at speed, ready. B: switch it off / on. Off, RB still fires:
  *   the wheel spins up, fires, and switches off again
  * - RB with the HIVE in view and auto-aim off: the robot turns to it quickly, then fires (Tunables.Aim.aimOnFire;
@@ -28,7 +29,6 @@ import com.crossbotics.ftchelper.tuning.Tunable;
  *   INIT shows it under "Tuned on this robot". Write it in Tunables.java when it is right
  * - A: angle aim on/off. On (from START: Tunables.Aim.angleAim): from an angle, the aim turns a few degrees
  *   toward the front of the CELL, where its opening is (more up close). Straight on, no change
- * - X: push the intake over again (if it did not fall at START)
  * - Y, double-tap: eject one POLLEN out of the launcher at a low speed (Tunables.Launcher.ejectRpm): out of the robot, not a
  *   shot. The wheel slows down first (up to 3 s), then goes back to what it did
  * - Y, held 1/2 s: the camera's lighting test again (aim at a tag first). For a start with no tag in
@@ -77,7 +77,6 @@ public class Controls extends ControlMap<Robot> {
         g1.rt.with(g1.rightStickButton, () -> driving().toggleFieldCentric())
                 .says("field-centric on/off (not vetted)");                     // hold RT, then click the right stick
         g1.lt.slow();                                                           // LT: drive slowly while held
-        g1.x.press(Actions.deployIntake(robot)).says("deploy intake").needs(robot.intakeDeploy);   // push the intake over again
         g1.y.heldFor(0.5, robot.camera::relight).rumble()
                 .says("camera: lighting test again (aim at a tag)");            // held: a bump does not blind it
         g1.y.doubleTap(robot.launcher.ejectAction()).says("eject one POLLEN, slowly (not a shot)");   // double-tap: a hold let go early must not eject
