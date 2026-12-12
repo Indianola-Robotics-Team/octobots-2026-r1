@@ -15,22 +15,23 @@ expect servo launcher_stop actual = 0.5 0.02   # UP: it blocks while the robot d
 press g1.lb                            # the driver switches the intake off
 expect within 1 motor intake power = 0 0.01
 expect stored = 4
-# A queue of three taps: the flap goes down and stays down until the third ball is fed.
+# One tap: the flap goes down before the ball is fed, then stays down holdDownSec (0.25 s) after the shot.
 press g1.rb
-wait 0.4
-press g1.rb
-wait 0.4
-press g1.rb
-expect within 1 servo launcher_stop actual = 0.3 0.02   # DOWN: the balls may pass
-expect motor intake power > 0.9        # the intake runs while it fires (the driver had it off)
+expect within 0.3 motor intake power > 0.9   # the intake runs while it fires (the driver had it off)
+expect within 0.5 servo launcher_stop actual = 0.3 0.02   # DOWN: the ball may pass
 expect within 4 launched >= 1
-expect servo launcher_stop actual = 0.3 0.02   # still DOWN between the queued shots
-expect motor intake power > 0.9
+expect servo launcher_stop actual < 0.32   # just after the shot: still down (holdDownSec)
+expect within 3 servo launcher_stop actual = 0.5 0.02   # then UP again
+expect within 1 motor intake power = 0 0.01   # and the intake off again, as the driver left it
+# A queue of two more taps, quickly: the flap stays down until the second one is fed.
+press g1.rb
+press g1.rb
+expect within 0.5 servo launcher_stop actual = 0.3 0.02
 expect within 4 launched >= 2
-expect servo launcher_stop actual = 0.3 0.02
+expect servo launcher_stop actual < 0.32   # still DOWN between the queued shots
 expect motor intake power > 0.9
 expect within 4 launched >= 3
-expect within 3 servo launcher_stop actual = 0.5 0.02   # all three fed: UP again
+expect within 3 servo launcher_stop actual = 0.5 0.02   # all fed: UP again
 expect within 1 motor intake power = 0 0.01   # and the intake off again, as the driver left it
 wait 1
 expect launched = 3

@@ -51,6 +51,14 @@ public class Tunables {
         public static double travelSec = 0.6;                          // PLACEHOLDER: a full 0-to-1 move, seconds. A shot waits this share of it for the flap to drop (0.2 of travel = 0.12 s here)
     }
 
+    /**
+     * The launcher stop's timing: our own section (no library part reads it; the tuning menu shows it).
+     * Not in LauncherStop: every number there is a servo position.
+     */
+    public static class LauncherStopTiming {
+        public static double holdDownSec = 0.25;                       // est.: after the last shot, the flap stays DOWN this long (the ball clears it). 0 = up at once. Too short: the flap hits the last ball
+    }
+
     /** kP and kF are goBILDA's tested numbers for this robot (from their starter code); speedRpm is ours. */
     public static class Launcher {                                     // "launcher" in the configuration
         public static double speedRpm = 2630;                          // TeleOp and autos 2-3 shot speed (auto 1 has its own; goBILDA had 2679)

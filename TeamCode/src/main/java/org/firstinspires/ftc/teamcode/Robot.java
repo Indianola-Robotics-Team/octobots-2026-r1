@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot.LogoFacingDirection;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot.UsbFacingDirection;
+import com.crossbotics.ftchelper.core.Time;
 import com.crossbotics.ftchelper.robot.Action;
 import com.crossbotics.ftchelper.robot.Camera;
 import com.crossbotics.ftchelper.robot.Drive;
@@ -11,6 +12,7 @@ import com.crossbotics.ftchelper.robot.Launcher;
 import com.crossbotics.ftchelper.robot.Positioner;
 import com.crossbotics.ftchelper.robot.RobotDefinition;
 import com.crossbotics.ftchelper.robot.Shape;
+import com.crossbotics.ftchelper.tuning.Tunable;
 
 /**
  * Robot 1, version 1a (file 1 of 5): WHAT is on the robot. A goBILDA Strafer chassis (mecanum wheels: it
@@ -31,6 +33,13 @@ public class Robot extends RobotDefinition {
     public boolean spinAtStart = false;
 
     private boolean intakeOnForShots = false;   // the intake was off, and the shots turned it on
+    private long lastFiringNanos = -1;          // the last loop the launcher fired (Time.nanos), -1 = not yet
+
+    // Tunables.LauncherStopTiming.holdDownSec as it is now: with a change from the tuning menu, if any.
+    private static double holdDownSec() {
+        for (Tunable t : Tunable.all()) if (t.name().equals("LauncherStopTiming/holdDownSec")) return t.get();
+        return Tunables.LauncherStopTiming.holdDownSec;
+    }
 
     @Override
     protected void define() {
@@ -105,8 +114,11 @@ public class Robot extends RobotDefinition {
                 .speedFromDistance(camera)   // wheel speed from Tunables.Launcher speedByDistance and the camera's distance
                 .spinAtStart()   // at speed from START and between shots, ready to fire (B switches it off)
                 // No piece is fed until the launcher stop is DOWN and has had its travelSec to get there.
-                // (SPRAY does not wait for checks: its first piece may meet the flap still dropping.)
-                .requireReady("launcher stop down", () -> launcherStop.isAt("down") && launcherStop.isDone())
+                // Only while a shot waits: else the flap is up on purpose, and "ready" (the autos' steady wheel,
+                // the READY line) must not wait for it. (SPRAY does not wait for checks: its first piece may
+                // meet the flap still dropping.)
+                .requireReady("launcher stop down", () -> !launcher.isShooting()
+                        || (launcherStop.isAt("down") && launcherStop.isDone()))
                 .looks(launcherSlide, flywheel)
                 .shotAngle(67));   // 67° up from the floor, out of the front: the printed A2 curved hood (octobots-2026 r1_shooter)
 
@@ -121,12 +133,16 @@ public class Robot extends RobotDefinition {
 
         // Every loop after START (never in INIT), while the launcher fires: a tap, the tap queue, hold RB (a group), SPRAY, an eject, or an
         // autonomous's fireAction. isShooting() stays true until the last queued shot is fed.
-        // - The launcher stop is DOWN; at all other times UP.
+        // - The launcher stop is DOWN, and stays down Tunables.LauncherStopTiming.holdDownSec after the last
+        //   shot (so it does not hit the ball on its way out); at all other times UP.
         // - The intake runs in, to push the POLLEN up to the feed wheels. If the driver had it off, it goes
         //   off again after the shots. Pushing out (LB double-tap) still wins.
         everyLoop(() -> {
             boolean firing = launcher.isShooting() || launcher.isEjecting();
-            String want = firing ? "down" : "up";
+            long now = Time.nanos();
+            if (firing) lastFiringNanos = now;
+            boolean holdDown = lastFiringNanos >= 0 && (now - lastFiringNanos) / 1e9 < holdDownSec();
+            String want = firing || holdDown ? "down" : "up";
             if (!launcherStop.isAt(want)) launcherStop.goTo(want);
             if (firing && !intake.isRunning()) {
                 intake.in();
