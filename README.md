@@ -48,8 +48,8 @@ How: [Tuning](https://crossbotics.com/ftc-helper/docs/tuning/).
 
 A goBILDA **Strafer** chassis (3209-0001-0007): four 312 RPM motors and 104 mm GripForce **mecanum**
 wheels (wheels with small rollers at 45 degrees), so the robot can also **strafe** (drive sideways without
-turning). On it: a fixed intake (r1a: no hinge and no deploy servo; it runs from START), Offset surgical tubing rollers (90 mm and 60 mm taking turns), two goBILDA 72 mm
-Boot-Wheel spinners at the intake's corners driven from the intake through miter gears, a flywheel on a
+turning). On it: a fixed intake (r1a: no hinge and no deploy servo; it runs from START), Offset surgical tubing rollers (90 mm and 60 mm taking turns; r1a: no corner
+spinners), a flywheel on a
 sliding mount, a **launcher stop** (r1a: a servo flap in front of the launcher: UP blocks the POLLEN, so
 the running intake cannot push one in; DOWN only while the launcher fires), a feeder (two **feed wheels**, one on each side of the POLLEN: Gecko wheels on two goBILDA
 Speed servos set to spin, turning opposite ways; they squeeze each POLLEN into the flywheel), and a ramp that
@@ -90,8 +90,7 @@ the Group Shot Tuner says bang-bang scores better.
 **Four pieces at most** (rule G407): nothing in the code stops the intake at 4 (`holds(4)` only tells
 the simulator), so the driver taps **LB** (intake off) when the robot is full.
 
-**Still estimates (marked "est." in Robot.java):** the Strafer's sizes (chassis box, track, wheelbase), the intake's place and angle, the spinners' place (goBILDA
-72 mm Boot-Wheels, flush with the roller and low, from photos; the roller's tubing is soft in the simulator), the
+**Still estimates (marked "est." in Robot.java):** the Strafer's sizes (chassis box, track, wheelbase), the intake's place and angle (the robot is 18.0 in long, as in the CAD; the roller's tubing is soft in the simulator), the
 flywheel slide, the ramp, the shot angle. Measure the robot and replace them.
 **Still to find on the robot**, in this order:
 1. **Tune and check > Hardware Check**: every device found, each motor and servo turns. Then

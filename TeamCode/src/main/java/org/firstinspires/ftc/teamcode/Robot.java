@@ -16,7 +16,7 @@ import com.crossbotics.ftchelper.tuning.Tunable;
 
 /**
  * Robot 1, version 1a (file 1 of 5): WHAT is on the robot. A goBILDA Strafer chassis (mecanum wheels: it
- * also drives sideways), a fixed intake (no hinge since r1a), tubing rollers, two corner spinners, a
+ * also drives sideways), a fixed intake (no hinge and no corner spinners since r1a), tubing rollers, a
  * launcher stop (a servo flap in front of the launcher), a flywheel fed by two Gecko feed wheels, and a
  * Logitech webcam. POLLEN only. FRONT = the launcher (shots go up a front ramp).
  * Sizes and places in mm: forward, left, up from the chassis middle on the tiles, or from the shape it rides on.
@@ -57,22 +57,20 @@ public class Robot extends RobotDefinition {
         heightMm(305);
 
         // The intake, at the BACK: a 117 RPM motor. Since r1a it is fixed (no hinge, no deploy servo): it sits
-        // where the old hinged arm came to rest (220°; 180 = level back). est.: measure its angle.
-        // It has four shapes: each goes in a Java variable first; then looks(...) lists them.
-        Shape intakeArm = Shape.arm().name("intake_arm").atMm(-120, 0, 150).sizeMm(95, 240, 15)
+        // where the old hinged arm came to rest (220°; 180 = level back). Its mount is 10 mm further forward than
+        // the old hinge, so the robot is 18.0 in long, as in the CAD (octobots-2026 "R1 ball path", 2026-12-12).
+        // The angle and the mount are still est.: measure them. (The CAD's front scoop is not used: not drawn.)
+        // It has two shapes: each goes in a Java variable first; then looks(...) lists them.
+        Shape intakeArm = Shape.arm().name("intake_arm").atMm(-110, 0, 150).sizeMm(95, 240, 15)
                 .passive().range(219, 220).startAt(220).note("est.");   // 219: the simulator needs a range; it does not move
         // The main roller: soft tubing rollers, 90 and 60 mm, on a 240 mm shaft.
         Shape roller = Shape.roller("offset-tubing-90", "offset-tubing-60").name("roller").on("intake_arm")
                 .atMm(88, 0, 0).lengthMm(240).soft().note("est.");
-        // The spinners: 72 mm Boot-Wheels lying flat at the back corners, turned by the intake shaft.
-        Shape leftSpinner = Shape.roller("gobilda-boot-72-rex").name("left_spinner").on("intake_arm")
-                .atMm(139, 156, 47).axis("up").tiltDeg(-40).lengthMm(25).reversed().note("est.");
-        Shape rightSpinner = Shape.roller("gobilda-boot-72-rex").name("right_spinner").on("intake_arm")
-                .atMm(139, -156, 47).axis("up").tiltDeg(-40).lengthMm(25).note("est.");
+        // (The two corner spinners, 72 mm Boot-Wheels, are gone since r1a.)
         // "intake" = the motor's name in the robot configuration. Its numbers: Tunables.Intake.
         // onAtStart(): it runs in from START (TeleOp and autos): nothing has to fold it out first.
         intake = add(Intake.motor("intake").part("gobilda-5203-117").holds(4).onAtStart()
-                .looks(intakeArm, roller, leftSpinner, rightSpinner));
+                .looks(intakeArm, roller));
 
         // The launcher stop (r1a): a servo lifts and drops a flap in front of the launcher. UP = it blocks the
         // POLLEN, so the running intake cannot push one into the launcher. DOWN = open: pieces pass to the feed
