@@ -59,7 +59,8 @@ sends shots out. Robot 1 handles **POLLEN only**.
 intake is at the back. Driving forward = launcher first. Device names: `front_left`, `front_right`,
 `back_left`, `back_right` (the drive motors, with the launcher as the front), `imu`, `intake`,
 `launcher_stop` (the launcher stop servo, r1a: confirm the name), `scoop_left` and `scoop_right` (the two
-front scoop servos, r1a-scoop: confirm the names), `launcher`, `feeder_left` and `feeder_right` (the two feed wheel servos,
+scoop servos on the intake end, r1a-scoop: confirm the names; left and right as the robot's own sides, launcher end
+forward), `launcher`, `feeder_left` and `feeder_right` (the two feed wheel servos,
 each a CONTINUOUS ROTATION SERVO in the configuration; they replace `feeder_wheel` and `feeder_arm`), `Webcam 1` (the Logitech webcam, on a USB port: add it
 with Scan in the configuration; the right stick click turns auto-aim on and off, and RB turns to the HIVE before it fires). **A Control Hub set up with the old names**
 (when the intake was the front): keep every wire in its port and swap the four drive names: old
@@ -81,7 +82,7 @@ SPRAY, as fast as it can, also in the last 5 s. Back to the old hold (repeated q
 `continuousOnHold = false` in `Tunables.Launcher`. D-pad up/down flywheel speed
 (50 RPM a press). **BACK** pauses
 everything (again: go on). **GUIDE** shows this map (hold GUIDE 1 s after START, PRACTICE profile: the
-tuning menu). **X**: front scoop down / up (r1a-scoop; it goes up at START). Both gamepads buzz at 1:00, 1:40 and 1:59.
+tuning menu). **X**: scoop (intake end) down / up (r1a-scoop; it goes up at START). Both gamepads buzz at 1:00, 1:40 and 1:59.
 **The shot table** (`Tunables.Launcher.speedByDistance`): only the 5 measured rows, 27 to 45 in
 (`{27,2500},{32,2550},{35,2615},{41,2780},{45,2918}`). Closer than 27 or farther than 45, the library continues
 the line of the two end rows by itself (`extendTableEnds = true`), never past `extendMaxRpm = 4800`; the

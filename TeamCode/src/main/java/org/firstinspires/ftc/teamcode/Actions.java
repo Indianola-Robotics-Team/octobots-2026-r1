@@ -28,7 +28,7 @@ public class Actions {
     }
 
     /**
-     * Raises the front scoop (r1a-scoop) and waits until it should be up (Tunables.Scoop.travelSec, 2 s at
+     * Raises the scoop (on the intake end) (r1a-scoop) and waits until it should be up (Tunables.Scoop.travelSec, 2 s at
      * most). In the auto builder: an action, {@code Actions.raiseScoop(robot)}. No scoop servos on the robot:
      * it is done at once.
      */
@@ -39,7 +39,7 @@ public class Actions {
     }
 
     /**
-     * Lowers the front scoop (r1a-scoop) and waits until it should be down (Tunables.Scoop.travelSec, 2 s at
+     * Lowers the scoop (on the intake end) (r1a-scoop) and waits until it should be down (Tunables.Scoop.travelSec, 2 s at
      * most). In the auto builder: an action, {@code Actions.lowerScoop(robot)}.
      */
     public static Action lowerScoop(Robot r) {

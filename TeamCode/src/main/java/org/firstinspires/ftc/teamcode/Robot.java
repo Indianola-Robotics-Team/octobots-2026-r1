@@ -60,7 +60,7 @@ public class Robot extends RobotDefinition {
         // The intake, at the BACK: a 117 RPM motor. Since r1a it is fixed (no hinge, no deploy servo): it sits
         // where the old hinged arm came to rest (220°; 180 = level back). Its mount is 10 mm further forward than
         // the old hinge, so the robot is 18.0 in long, as in the CAD (octobots-2026 "R1 ball path", 2026-12-12).
-        // The angle and the mount are still est.: measure them. (The CAD's front scoop is not used: not drawn.)
+        // The angle and the mount are still est.: measure them. (The scoop on the intake end is not drawn: we do not have its size.)
         // It has two shapes: each goes in a Java variable first; then looks(...) lists them.
         Shape intakeArm = Shape.arm().name("intake_arm").atMm(-110, 0, 150).sizeMm(95, 240, 15)
                 .passive().range(219, 220).startAt(220).note("est.");   // 219: the simulator needs a range; it does not move
@@ -80,7 +80,8 @@ public class Robot extends RobotDefinition {
         // Its numbers: Tunables.LauncherStop (up, down, travelSec). optional(): the robot runs without it.
         launcherStop = add(Positioner.servo("launcher_stop").optional());
 
-        // The front scoop (r1a-scoop): two servos, one on each side, raise and lower it together.
+        // The scoop (r1a-scoop), on the intake end (the back): two servos, one on each side, raise and lower it together.
+        // scoop_left is on the robot's LEFT side, as everywhere: seen from behind, the launcher end forward.
         // alsoServoReversed: the second servo faces the first (mirror mount), so it turns the other way;
         // the library reverses it for us. Both go to the same positions. X raises / lowers it (Controls.java).
         // "scoop_left" and "scoop_right" = the servos' names in the robot configuration (TODO: confirm).

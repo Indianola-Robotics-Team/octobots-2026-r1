@@ -52,7 +52,7 @@ public class Tunables {
     }
 
     /**
-     * The front scoop (r1a-scoop): two servos raise and lower it together. PLACEHOLDERS: up and down are
+     * The scoop on the intake end (r1a-scoop): two servos raise and lower it together. PLACEHOLDERS: up and down are
      * guesses, not measured. Find them with the Servo Finder on "scoop_left" (the second servo follows,
      * mirrored). If the two sides do not line up, set alsoTrim (added to the second servo only).
      */

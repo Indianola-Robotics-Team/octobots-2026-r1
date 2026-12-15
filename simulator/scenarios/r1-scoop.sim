@@ -1,4 +1,4 @@
-# Robot 1 (r1a-scoop): the front scoop. Two servos move it together; scoop_right is mirrored (reversed).
+# Robot 1 (r1a-scoop): the scoop on the intake end. Two servos move it together; scoop_right is mirrored (reversed).
 # - It goes UP at START. X: down; X again: up.
 # - The sim shows each port's raw value: scoop_right is reversed, so it gets 1 - the position (0.2 -> 0.8).
 # Positions: Tunables.Scoop up 0.2, down 0.8 (placeholders until the Servo Finder).
