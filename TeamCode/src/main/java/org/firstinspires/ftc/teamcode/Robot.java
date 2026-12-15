@@ -24,6 +24,7 @@ import com.crossbotics.ftchelper.tuning.Tunable;
  */
 public class Robot extends RobotDefinition {
     public Positioner launcherStop;
+    public Positioner scoop;
     public Intake intake;
     public Launcher launcher;
     public Camera camera;
@@ -79,6 +80,14 @@ public class Robot extends RobotDefinition {
         // Its numbers: Tunables.LauncherStop (up, down, travelSec). optional(): the robot runs without it.
         launcherStop = add(Positioner.servo("launcher_stop").optional());
 
+        // The front scoop (r1a-scoop): two servos, one on each side, raise and lower it together.
+        // alsoServoReversed: the second servo faces the first (mirror mount), so it turns the other way;
+        // the library reverses it for us. Both go to the same positions. X raises / lowers it (Controls.java).
+        // "scoop_left" and "scoop_right" = the servos' names in the robot configuration (TODO: confirm).
+        // Its numbers: Tunables.Scoop (up, down, travelSec, alsoTrim). optional(): the robot runs without it.
+        // Not drawn in the simulator yet: we do not have its size from the CAD.
+        scoop = add(Positioner.servo("scoop_left").alsoServoReversed("scoop_right").tunables("Scoop").optional());
+
         // The camera: a Logitech webcam on a USB port. "Webcam 1" = its name in the robot configuration.
         // goal(...): the HIVE it looks for (our alliance's, chosen in INIT). autoExposure(): at INIT it tries a few
         // brightness settings and keeps the one that sees the most AprilTags. The right stick click aims with it (Controls.java).
@@ -124,10 +133,11 @@ public class Robot extends RobotDefinition {
         fixed(Shape.box("tower").atMm(88, 0, 40).sizeMm(48, 184, 264),
               Shape.box("ramp").atMm(180, 0, 200).sizeMm(120, 150, 10).tiltDeg(67));   // the A2 hood's exit, 67° up toward the front, like the shots (est. place)
 
-        // At START: the launcher stop goes UP (it blocks). A launching autonomous (spinAtStart) also starts the flywheel.
-        // The library moves nothing in INIT (its safety choice): the stop moves first at START.
-        atStart(() -> Action.named("Launcher stop up")
-                .then(() -> launcherStop.goTo("up"), () -> { if (spinAtStart) launcher.spinUp(); }));
+        // At START: the launcher stop and the scoop go UP. A launching autonomous (spinAtStart) also starts the flywheel.
+        // The library moves nothing in INIT (its safety choice): they move first at START.
+        atStart(() -> Action.named("Launcher stop and scoop up")
+                .then(() -> launcherStop.goTo("up"), () -> scoop.goTo("up"),
+                      () -> { if (spinAtStart) launcher.spinUp(); }));
 
         // Every loop after START (never in INIT), while the launcher fires: a tap, the tap queue, hold RB (a group), SPRAY, an eject, or an
         // autonomous's fireAction. isShooting() stays true until the last queued shot is fed.

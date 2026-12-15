@@ -26,4 +26,25 @@ public class Actions {
                 .then(r.launcher::spinUp)
                 .waitUntil("the wheel READY for " + steadySec + " s", steady, 10);
     }
+
+    /**
+     * Raises the front scoop (r1a-scoop) and waits until it should be up (Tunables.Scoop.travelSec, 2 s at
+     * most). In the auto builder: an action, {@code Actions.raiseScoop(robot)}. No scoop servos on the robot:
+     * it is done at once.
+     */
+    public static Action raiseScoop(Robot r) {
+        return Action.named("Raise scoop")
+                .then(() -> r.scoop.goTo("up"))
+                .waitUntil("the scoop up", r.scoop::isDone, 2);
+    }
+
+    /**
+     * Lowers the front scoop (r1a-scoop) and waits until it should be down (Tunables.Scoop.travelSec, 2 s at
+     * most). In the auto builder: an action, {@code Actions.lowerScoop(robot)}.
+     */
+    public static Action lowerScoop(Robot r) {
+        return Action.named("Lower scoop")
+                .then(() -> r.scoop.goTo("down"))
+                .waitUntil("the scoop down", r.scoop::isDone, 2);
+    }
 }

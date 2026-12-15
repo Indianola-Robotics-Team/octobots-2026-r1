@@ -58,7 +58,8 @@ sends shots out. Robot 1 handles **POLLEN only**.
 **The FRONT is the launcher end** (since 2026-11-04): shots go up the ramp out of the front, and the
 intake is at the back. Driving forward = launcher first. Device names: `front_left`, `front_right`,
 `back_left`, `back_right` (the drive motors, with the launcher as the front), `imu`, `intake`,
-`launcher_stop` (the launcher stop servo, r1a: confirm the name), `launcher`, `feeder_left` and `feeder_right` (the two feed wheel servos,
+`launcher_stop` (the launcher stop servo, r1a: confirm the name), `scoop_left` and `scoop_right` (the two
+front scoop servos, r1a-scoop: confirm the names), `launcher`, `feeder_left` and `feeder_right` (the two feed wheel servos,
 each a CONTINUOUS ROTATION SERVO in the configuration; they replace `feeder_wheel` and `feeder_arm`), `Webcam 1` (the Logitech webcam, on a USB port: add it
 with Scan in the configuration; the right stick click turns auto-aim on and off, and RB turns to the HIVE before it fires). **A Control Hub set up with the old names**
 (when the intake was the front): keep every wire in its port and swap the four drive names: old
@@ -80,7 +81,7 @@ SPRAY, as fast as it can, also in the last 5 s. Back to the old hold (repeated q
 `continuousOnHold = false` in `Tunables.Launcher`. D-pad up/down flywheel speed
 (50 RPM a press). **BACK** pauses
 everything (again: go on). **GUIDE** shows this map (hold GUIDE 1 s after START, PRACTICE profile: the
-tuning menu). Free: X. Both gamepads buzz at 1:00, 1:40 and 1:59.
+tuning menu). **X**: front scoop down / up (r1a-scoop; it goes up at START). Both gamepads buzz at 1:00, 1:40 and 1:59.
 **The shot table** (`Tunables.Launcher.speedByDistance`): only the 5 measured rows, 27 to 45 in
 (`{27,2500},{32,2550},{35,2615},{41,2780},{45,2918}`). Closer than 27 or farther than 45, the library continues
 the line of the two end rows by itself (`extendTableEnds = true`), never past `extendMaxRpm = 4800`; the
@@ -106,6 +107,11 @@ flywheel slide, the ramp, the shot angle. Measure the robot and replace them.
 3. The launcher stop's positions with **Tune and check > Servo Finder** (`Tunables.LauncherStop`: `up`,
    `down`; now PLACEHOLDERS). `travelSec` is the time for a full 0-to-1 move: a shot waits
    `travelSec x (up - down)` for the flap to drop. Time the drop and divide by `up - down`.
+   The scoop's positions the same way (`Tunables.Scoop`: `up`, `down`; now PLACEHOLDERS). Use the Servo
+   Finder on `scoop_left`: `scoop_right` follows it, mirrored. Do not move one side alone with the scoop
+   built: the two servos would fight. If the sides do not line up, set `alsoTrim` (scoop_right only).
+   If both sides turn the wrong way, add `.reversed()` to the scoop in Robot.java. If they fight each
+   other, change `alsoServoReversed` to `alsoServo`.
 4. The flywheel's numbers with **Tune and check > Flywheel Finder** (`Tunables.Launcher` kP..kF: today goBILDA's).
    Then the feed wheels (`Tunables.Feeder`). First check the direction: set `feedSec` to 2, fire with no
    POLLEN, and watch both wheels pull in. Both pull out: add `.reversed()` to the feeder in Robot.java. One
@@ -267,6 +273,12 @@ When the servo is on, add it to the configuration and run the **Servo Finder** (
 `up` and `down` in `Tunables.LauncherStop` (the numbers there now are placeholders). `r1-no-launcher-stop.sim`
 checks this (`set device launcher_stop missing`); `r1-launcher-stop.sim` checks that the flap is down only
 while the launcher fires, and that the intake runs while it fires.
+
+The scoop (r1a-scoop) is `optional()` too: with no `scoop_left` and `scoop_right` in the configuration, X does
+nothing. `r1-scoop.sim` checks that X lowers and raises it, with `scoop_right` mirrored; `r1-no-scoop.sim`
+checks that the robot runs without it. `r1-scoop-finder.sim` checks that the Servo Finder moves both scoop servos
+together. In an auto (and in the auto builder's action list): `Actions.lowerScoop(robot)` and
+`Actions.raiseScoop(robot)`. Each waits until the scoop should be there (`travelSec`, 2 s at most).
 
 ```bash
 ./gradlew :sim:scenario -Pfile=../simulator/scenarios/r1-no-launcher-stop.sim

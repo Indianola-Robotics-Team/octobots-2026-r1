@@ -16,6 +16,7 @@ import com.crossbotics.ftchelper.tuning.Tunable;
  * - the intake runs from START (it is fixed: no deploy since r1a). LB: intake on / off. Double-tap LB: push
  *   pieces out, until LB is tapped again (then it runs in). While the launcher fires it runs in anyway.
  * - the launcher stop (a flap) is down only while the launcher fires; up (blocking) at all other times
+ * - X: the front scoop down / up (two servos move it together). It goes up at START
  * - the flywheel spins from START and stays at speed, ready. B: switch it off / on. Off, RB still fires:
  *   the wheel spins up, fires, and switches off again
  * - RB with the HIVE in view and auto-aim off: the robot turns to it quickly, then fires (Tunables.Aim.aimOnFire;
@@ -70,6 +71,8 @@ public class Controls extends ControlMap<Robot> {
             if (robot.intake.isPushingOut()) robot.intake.in();
             else robot.intake.toggle();
         }, robot.intake::out).says("intake on/off; double-tap: out until tapped");
+        g1.x.press(() -> robot.scoop.goTo(robot.scoop.isAt("down") ? "up" : "down"))
+                .says("scoop down / up");                                       // up at START; each press: the other one
         g1.b.toggle(robot.launcher).says("flywheel on/off (off: RB spins it up to fire)");   // off: RB spins up, fires, stops
         g1.leftStickButton.toggle(robot.reverseDriveMode()).rumble().says("reverse drive on/off");   // 2 buzzes = on
         g1.rightStickButton.toggle(robot.aimMode()).rumble().says("auto-aim on/off");   // stays off with no HIVE in view

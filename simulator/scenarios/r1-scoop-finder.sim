@@ -1,0 +1,38 @@
+# Robot 1 (r1a-scoop): the Servo Finder moves the two scoop servos TOGETHER (they must never fight).
+# - scoop_right alone is refused: "Choose scoop_left".
+# - scoop_left moves, and scoop_right follows it mirrored (0.55 -> 0.45).
+# Run it from the ftc-helper-lib folder: ./gradlew :sim:scenario -Pfile=../simulator/scenarios/r1-scoop-finder.sim
+robot ../robot.properties
+init "Tune and check"
+press g1.dpad_down
+press g1.dpad_down
+press g1.dpad_down
+expect screen has "> Servo Finder"
+press g1.a
+wait 0.5
+start
+wait 0.5
+press g1.dpad_down
+press g1.dpad_down
+expect screen has "> scoop_right"
+press g1.a
+wait 0.3
+expect screen has "scoop_right moves with another servo. Choose scoop_left."
+press g1.dpad_up
+expect screen has "> scoop_left"
+press g1.a                             # use scoop_left
+wait 0.3
+press g1.a                             # first move: both jump to 0.5
+wait 0.3
+press g1.a
+wait 0.5
+expect screen has "Moves with it : scoop_right (mirrored)"
+expect screen has "find class Scoop"
+expect servo scoop_left target = 0.5 0.01
+expect servo scoop_right target = 0.5 0.01
+press g1.dpad_up                       # one step: 0.05
+wait 0.5
+expect servo scoop_left target = 0.55 0.01
+expect servo scoop_right target = 0.45 0.01   # mirrored: the other way
+stop
+expect error none
