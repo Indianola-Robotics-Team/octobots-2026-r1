@@ -46,8 +46,8 @@ public class Tunables {
      * a wrong number can push the flap into the frame and strain the servo.
      */
     public static class LauncherStop {                                 // "launcher_stop" in the configuration
-        public static double up = 0.5;                                 // PLACEHOLDER: flap up, blocks the POLLEN (Servo Finder)
-        public static double down = 0.3;                               // PLACEHOLDER: flap down, POLLEN pass to the launcher (Servo Finder)
+        public static double up = 0.715;                                 // PLACEHOLDER: flap up, blocks the POLLEN (Servo Finder)
+        public static double down = 0.33;                               // PLACEHOLDER: flap down, POLLEN pass to the launcher (Servo Finder)
         public static double travelSec = 0.6;                          // PLACEHOLDER: a full 0-to-1 move, seconds. A shot waits this share of it for the flap to drop (0.2 of travel = 0.12 s here)
     }
 
