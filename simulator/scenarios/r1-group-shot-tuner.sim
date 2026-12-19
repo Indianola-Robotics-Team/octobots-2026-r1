@@ -16,7 +16,7 @@ start
 set pose 49 -13 90                     # about 27 in from our HIVE, facing it
 wait 1
 expect motor launcher power = 0 0.01   # nor START
-expect screen has "spot 1 of 3 (27.0 in)"
+expect screen has "spot 1 of 3 (26.0 in)"
 expect within 2 screen has "Camera distance : 27"
 press g1.a                             # the robot is here
 expect within 1 screen has "Check shot 1 of 4, with today's settings."

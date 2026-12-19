@@ -1,20 +1,20 @@
 # Robot 1 (r1a-scoop): the scoop on the intake end. Two servos move it together; scoop_right is mirrored (reversed).
 # - It goes UP at START. X: down; X again: up.
-# - The sim shows each port's raw value: scoop_right is reversed, so it gets 1 - the position (0.2 -> 0.8).
-# Positions: Tunables.Scoop up 0.2, down 0.8 (placeholders until the Servo Finder).
+# - The sim shows each port's raw value: scoop_right is reversed, so it gets 1 - the position (0.12 -> 0.88).
+# Positions: Tunables.Scoop up 0.12, down 0.67 (Servo Finder, the team, 2026-12-18).
 # Run it from the ftc-helper-lib folder: ./gradlew :sim:scenario -Pfile=../simulator/scenarios/r1-scoop.sim
 robot ../robot.properties
 init "R1 TeleOp"
 press g1.b                             # RED
 start
-expect within 1 servo scoop_left target = 0.2 0.01    # UP at START
-expect servo scoop_right target = 0.8 0.01            # mirrored: 1 - 0.2 (reversed in Robot.java)
+expect within 1 servo scoop_left target = 0.12 0.01    # UP at START
+expect servo scoop_right target = 0.88 0.01           # mirrored: 1 - 0.12 (reversed in Robot.java)
 press g1.x
-expect within 1 servo scoop_left target = 0.8 0.01    # X: DOWN
-expect servo scoop_right target = 0.2 0.01            # mirrored: 1 - 0.8
+expect within 1 servo scoop_left target = 0.67 0.01    # X: DOWN
+expect servo scoop_right target = 0.33 0.01           # mirrored: 1 - 0.67
 press g1.x
-expect within 1 servo scoop_left target = 0.2 0.01    # X again: UP
-expect servo scoop_right target = 0.8 0.01            # mirrored: 1 - 0.2
+expect within 1 servo scoop_left target = 0.12 0.01    # X again: UP
+expect servo scoop_right target = 0.88 0.01           # mirrored: 1 - 0.12
 expect screen not "scoop_left: missing"
 expect error none
 stop

@@ -1,5 +1,7 @@
-# Robot 1: the shot table has only the 5 measured rows (27 to 45 in). Outside them the library continues the
-# line of the two end rows (extendTableEnds), up to extendMaxRpm 4800, and the screen says "estimated".
+# Robot 1: the shot table's ends (Tunables.Launcher.speedByDistance, the team's table of 2026-12-18: 26 to 64 in).
+# extendTableEnds continues the line of the two end rows, but only when the speed does not fall with the distance.
+# The first two rows (26 in 2550, 30 in 2450) fall: so closer than 26 in the speed stays at the first row's 2550,
+# with no "estimated". (The far end, 64 in, is past what the simulator's camera sees from the field: not checked here.)
 robot ../robot.properties
 set tunable Aim.cameraOffset 0
 init "R1 TeleOp"
@@ -8,16 +10,14 @@ set pose 58 -13 90                     # about 36 in: inside the measured rows
 start
 expect within 3 screen has "Shot distance : 36 in (camera)"
 expect screen not "estimated"
-set pose 47 -13 90                     # about 25 in: closer than the first row (27 in)
+set pose 47 -13 90                     # about 25 in: closer than the first row (26 in)
 wait 1.5                               # the speed eases into the new distance (distanceSmoothSec)
-expect value "Shot distance" < 26.5
-expect screen has "in (camera), estimated"
-print screen
-set pose 48 30 150                     # about 48 in: farther than the last row (45 in)
+expect value "Shot distance" < 26
+expect screen not "estimated"          # the near end's line falls: no estimate
+expect screen has "/ 2550 rpm"         # the first row's speed
+set pose 48 30 150                     # about 48 in: inside the rows now (43 to 51 in)
 wait 1.5
 expect value "Shot distance" > 46
-expect screen has "in (camera), estimated"
-expect screen not "speed limited"      # far from the 4800 RPM limit
-print screen
+expect screen not "estimated"
 stop
 expect error none

@@ -24,7 +24,7 @@ import com.crossbotics.ftchelper.tuning.Tunable;
  * - RB fires one POLLEN: the two feed wheels squeeze it into the flywheel (it waits until the flywheel is at
  *   speed; hold RB to keep firing until you let go). Tap RB, then press and hold it: SPRAY, as fast as it can (no wait for the
  *   speed), until you let go. The last 5 s of TeleOp spray too (Tunables.Launcher.sprayEnabled)
- * - D-pad up/down: flywheel speed +/- 50 RPM (Tunables.Launcher.stepRpm)
+ * - D-pad up/down: the speed trim +/- 1% (with the shot table; the trim stays when the camera finds or loses the goal)
  * - D-pad left/right: aim bias 0.5 degrees more left / right a press (Tunables.Aim.cameraOffset; for shots that
  *   land to one side). Each press is saved on the hub: it stays after a restart (a battery swap), autos too.
  *   INIT shows it under "Tuned on this robot". Write it in Tunables.java when it is right
@@ -66,7 +66,7 @@ public class Controls extends ControlMap<Robot> {
                     code, now - code, now, biasSaveFailed ? " NOT SAVED" : ""));
         });
         robot.launcher.fireOn(g1.rb);                                          // tap: one; hold: keep firing; tap, then hold: spray
-        robot.launcher.speedOn(g1.dpadUp, g1.dpadDown);                        // D-pad up / down: flywheel speed, 50 RPM a tap
+        robot.launcher.speedOn(g1.dpadUp, g1.dpadDown);                        // D-pad up / down: the speed trim, 1% a tap
         g1.lb.tapOrDoubleTap(() -> {                                            // intake: tap on/off, double-tap out
             if (robot.intake.isPushingOut()) robot.intake.in();
             else robot.intake.toggle();

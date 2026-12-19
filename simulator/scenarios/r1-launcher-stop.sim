@@ -2,7 +2,7 @@
 # - The flap is UP (blocks) after START, DOWN while the launcher fires, and stays DOWN through a queue of
 #   taps until the last one is fed; then UP again. The same for a held RB (a group).
 # - The intake runs in while it fires, even when the driver switched it off; after the shots it is off again.
-# Positions: Tunables.LauncherStop up 0.5, down 0.3 (placeholders until the Servo Finder).
+# Positions: Tunables.LauncherStop up 0.715, down 0.33 (Servo Finder, the team, 2026-12-18).
 # Run it from the ftc-helper-lib folder: ./gradlew :sim:scenario -Pfile=../simulator/scenarios/r1-launcher-stop.sim
 robot ../robot.properties
 set tunable Aim.cameraOffset 0         # the simulator's camera is straight
@@ -11,38 +11,38 @@ press g1.b                             # RED
 set pose 57 -13 90                     # about 35 in from our HIVE, facing it
 start
 wait 4                                 # the flywheel spins up at START
-expect servo launcher_stop actual = 0.5 0.02   # UP: it blocks while the robot drives and takes in
+expect servo launcher_stop actual = 0.715 0.02   # UP: it blocks while the robot drives and takes in
 press g1.lb                            # the driver switches the intake off
 expect within 1 motor intake power = 0 0.01
 expect stored = 4
-# One tap: the flap goes down before the ball is fed, then stays down holdDownSec (0.25 s) after the shot.
+# One tap: the flap goes down before the ball is fed, then stays down holdDownSec (1 s) after the shot.
 press g1.rb
 expect within 0.3 motor intake power > 0.9   # the intake runs while it fires (the driver had it off)
-expect within 0.5 servo launcher_stop actual = 0.3 0.02   # DOWN: the ball may pass
+expect within 0.5 servo launcher_stop actual = 0.33 0.02   # DOWN: the ball may pass
 expect within 4 launched >= 1
-expect servo launcher_stop actual < 0.32   # just after the shot: still down (holdDownSec)
-expect within 3 servo launcher_stop actual = 0.5 0.02   # then UP again
+expect servo launcher_stop actual < 0.35   # just after the shot: still down (holdDownSec)
+expect within 3 servo launcher_stop actual = 0.715 0.02   # then UP again
 expect within 1 motor intake power = 0 0.01   # and the intake off again, as the driver left it
 # A queue of two more taps, quickly: the flap stays down until the second one is fed.
 press g1.rb
 press g1.rb
-expect within 0.5 servo launcher_stop actual = 0.3 0.02
+expect within 0.5 servo launcher_stop actual = 0.33 0.02
+expect motor intake power > 0.9          # the intake runs while the queue is fed
 expect within 4 launched >= 2
-expect servo launcher_stop actual < 0.32   # still DOWN between the queued shots
-expect motor intake power > 0.9
+expect servo launcher_stop actual < 0.35   # still DOWN between the queued shots
 expect within 4 launched >= 3
-expect within 3 servo launcher_stop actual = 0.5 0.02   # all fed: UP again
+expect within 3 servo launcher_stop actual = 0.715 0.02   # all fed: UP again
 expect within 1 motor intake power = 0 0.01   # and the intake off again, as the driver left it
 wait 1
 expect launched = 3
-expect servo launcher_stop actual = 0.5 0.02   # it stays UP while nothing fires
+expect servo launcher_stop actual = 0.715 0.02   # it stays UP while nothing fires
 # Hold RB (a group): DOWN while it feeds, UP after.
 hold g1.rb
-expect within 2 servo launcher_stop actual = 0.3 0.02
+expect within 2 servo launcher_stop actual = 0.33 0.02
 expect motor intake power > 0.9
 expect within 4 launched >= 4
 release g1.rb
-expect within 3 servo launcher_stop actual = 0.5 0.02
+expect within 3 servo launcher_stop actual = 0.715 0.02
 expect within 1 motor intake power = 0 0.01
 stop
 expect error none

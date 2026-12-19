@@ -46,8 +46,8 @@ public class Tunables {
      * a wrong number can push the flap into the frame and strain the servo.
      */
     public static class LauncherStop {                                 // "launcher_stop" in the configuration
-        public static double up = 0.715;                                 // PLACEHOLDER: flap up, blocks the POLLEN (Servo Finder)
-        public static double down = 0.33;                               // PLACEHOLDER: flap down, POLLEN pass to the launcher (Servo Finder)
+        public static double up = 0.715;                                 // Servo Finder (the team, 2026-12-18): flap up, blocks the POLLEN
+        public static double down = 0.33;                               // Servo Finder (the team, 2026-12-18): flap down, POLLEN pass to the launcher
         public static double travelSec = 0.6;                          // PLACEHOLDER: a full 0-to-1 move, seconds. A shot waits this share of it for the flap to drop (0.2 of travel = 0.12 s here)
     }
 
@@ -57,8 +57,8 @@ public class Tunables {
      * mirrored). If the two sides do not line up, set alsoTrim (added to the second servo only).
      */
     public static class Scoop {                                        // "scoop_left" + "scoop_right" in the configuration
-        public static double up = 0.12;                                 // PLACEHOLDER: scoop raised (START, and X from down) (Servo Finder)
-        public static double down = 0.67;                               // PLACEHOLDER: scoop lowered to the tiles (X from up) (Servo Finder)
+        public static double up = 0.12;                                 // Servo Finder (the team, 2026-12-18): scoop raised (START, and X from down)
+        public static double down = 0.67;                               // Servo Finder (the team, 2026-12-18): scoop lowered to the tiles (X from up)
         public static double travelSec = 0.6;                          // PLACEHOLDER: a full 0-to-1 move, seconds
         public static double alsoTrim = 0;                             // the second servo (scoop_right) only: raw position added, -0.2 to 0.2, so both sides meet
     }
@@ -68,7 +68,7 @@ public class Tunables {
      * Not in LauncherStop: every number there is a servo position.
      */
     public static class LauncherStopTiming {
-        public static double holdDownSec = 1;                       // est.: after the last shot, the flap stays DOWN this long (the ball clears it). 0 = up at once. Too short: the flap hits the last ball
+        public static double holdDownSec = 1;                       // the team, 2026-12-18: after the last shot, the flap stays DOWN this long (the ball clears it). 0 = up at once. Too short: the flap hits the last ball
     }
 
     /** kP and kF are goBILDA's tested numbers for this robot (from their starter code); speedRpm is ours. */
