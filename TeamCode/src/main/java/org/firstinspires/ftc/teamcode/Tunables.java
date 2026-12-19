@@ -58,7 +58,7 @@ public class Tunables {
      */
     public static class Scoop {                                        // "scoop_left" + "scoop_right" in the configuration
         public static double up = 0.12;                                 // Servo Finder (the team, 2026-12-18): scoop raised (START, and X from down)
-        public static double down = 0.67;                               // Servo Finder (the team, 2026-12-18): scoop lowered to the tiles (X from up)
+        public static double down = 0.63;                               // Servo Finder (the team, 2026-12-18): scoop lowered to the tiles (X from up)
         public static double travelSec = 0.6;                          // PLACEHOLDER: a full 0-to-1 move, seconds
         public static double alsoTrim = 0;                             // the second servo (scoop_right) only: raw position added, -0.2 to 0.2, so both sides meet
     }
