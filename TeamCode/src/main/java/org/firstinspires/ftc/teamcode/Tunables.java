@@ -57,8 +57,8 @@ public class Tunables {
      * mirrored). If the two sides do not line up, set alsoTrim (added to the second servo only).
      */
     public static class Scoop {                                        // "scoop_left" + "scoop_right" in the configuration
-        public static double up = 0.2;                                 // PLACEHOLDER: scoop raised (START, and X from down) (Servo Finder)
-        public static double down = 0.8;                               // PLACEHOLDER: scoop lowered to the tiles (X from up) (Servo Finder)
+        public static double up = 0.12;                                 // PLACEHOLDER: scoop raised (START, and X from down) (Servo Finder)
+        public static double down = 0.67;                               // PLACEHOLDER: scoop lowered to the tiles (X from up) (Servo Finder)
         public static double travelSec = 0.6;                          // PLACEHOLDER: a full 0-to-1 move, seconds
         public static double alsoTrim = 0;                             // the second servo (scoop_right) only: raw position added, -0.2 to 0.2, so both sides meet
     }
