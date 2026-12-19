@@ -68,17 +68,17 @@ public class Tunables {
      * Not in LauncherStop: every number there is a servo position.
      */
     public static class LauncherStopTiming {
-        public static double holdDownSec = 0.25;                       // est.: after the last shot, the flap stays DOWN this long (the ball clears it). 0 = up at once. Too short: the flap hits the last ball
+        public static double holdDownSec = 1;                       // est.: after the last shot, the flap stays DOWN this long (the ball clears it). 0 = up at once. Too short: the flap hits the last ball
     }
 
     /** kP and kF are goBILDA's tested numbers for this robot (from their starter code); speedRpm is ours. */
     public static class Launcher {                                     // "launcher" in the configuration
-        public static double speedRpm = 2630;                          // TeleOp and autos 2-3 shot speed (auto 1 has its own; goBILDA had 2679)
+        public static double speedRpm = 2500;                          // TeleOp and autos 2-3 shot speed (auto 1 has its own; goBILDA had 2679)
         // MEASURED (2026-12-06, Group Shot Tuner; 45 in 3% slower, 40 in between): 27 to 45 in. Only measured rows here.
         // Closer than 27 or farther than 45: the library continues the line of the two end rows by itself
         // (extendTableEnds), never past extendMaxRpm. The Driver Station then says "estimated".
         // Add a measured row at either end and the estimate moves with it: nothing else to work out.
-        public static double[][] speedByDistance = {{27,2450},{30,2450},{32,2550},{36,2615},{40,2595},{45,2731}};
+        public static double[][] speedByDistance = {{26,2550},{30,2450},{31,2500},{37,2500},{43,2520},{51,2551},{64,2734}};
         public static boolean extendTableEnds = true;                  // continue the table past its first and last rows (library: false)
         public static double extendMaxRpm = 4800;                      // an estimate never asks more than this (the 6000 RPM motor with our 2-weight wheel)
         public static double stepRpm = 50;                             // speed change per D-pad press (library default 100)
@@ -139,6 +139,6 @@ public class Tunables {
         public static double toleranceDeg = 1.5;                       // aimed = within this many degrees (library 2): the CELL leaves less room from an angle
         public static boolean angleAim = false;                        // aim into the CELL's opening, not at its tags. OFF until tested on the robot (A in TeleOp turns it on to try; then set true here)
         public static double goalFrontIn = 3;                          // the opening is this far in front of the tags under it (from the field CAD)
-        public static double cameraOffset = -10;                         // aim bias, degrees: + = the robot points more RIGHT. D-pad left/right change it 0.5 a press
+        public static double cameraOffset = 0;                         // aim bias, degrees: + = the robot points more RIGHT. D-pad left/right change it 0.5 a press
     }
 }

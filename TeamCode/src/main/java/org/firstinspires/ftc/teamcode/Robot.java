@@ -114,7 +114,7 @@ public class Robot extends RobotDefinition {
                 .axis("up").lengthMm(40).note("est.");
         Shape rightFeedWheels = Shape.roller("gobilda-gecko-48-rex-15a").name("right_feed_wheels").atMm(30, -40, 100)
                 .axis("up").lengthMm(40).reversed().note("est.");
-        launcher = add(Launcher.flywheel("launcher", "gobilda-5203-6000").reversed()
+        launcher = add(Launcher.flywheel("launcher", "gobilda-5203-6000")
                 .feeder(Indexer.crServo("feeder_left").alsoServoReversed("feeder_right").part("gobilda-2000-speed")
                         .reversed() // Reversed
                         .tunables("Feeder").optional().looks(leftFeedWheels, rightFeedWheels))
