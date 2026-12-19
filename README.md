@@ -299,9 +299,11 @@ its own, with `-PnoFromRobot`, so the robot file stays as it is):
 ```
 
 The same for `r1-fire-tap-one.sim` (a tap is one POLLEN), `r1-fire-no-goal.sim` (no goal: no group),
-`r1-fire-tap-hold-spray.sim` (tap, then hold: SPRAY), `r1-table-ends.sim` (the estimate past 27 and 45 in),
-`r1-bang-bang-start.sim` (bang-bang from START with a real hub's speed reading), `r1-flywheel-tuner.sim` and
-`r1-group-shot-tuner.sim` (nothing moves in INIT; any button stops them).
+`r1-fire-tap-hold-spray.sim` (tap, then hold: SPRAY), `r1-table-ends.sim` (the table's ends: no estimate closer
+than 26 in, because the first rows' speed falls), `r1-bang-bang-start.sim` (bang-bang from START with a real hub's
+speed reading), `r1-flywheel-tuner.sim` and `r1-group-shot-tuner.sim` (nothing moves in INIT; any button stops
+them), and `r1-group-shot-tuner-intake.sim` (the Group Shot Tuner runs our `everyLoop` code while it shoots: the
+launcher stop goes down and the intake runs for the shot, then stops).
 
 Drive it in a browser (then open http://localhost:8780 and pick "R1 TeleOp"):
 

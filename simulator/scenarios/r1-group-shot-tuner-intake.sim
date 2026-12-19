@@ -1,0 +1,26 @@
+# Robot 1: Tune and check > Group Shot Tuner runs Robot.java's own code while it shoots (ftc-helper-lib
+# updateOthersForTool): the launcher stop goes DOWN and the intake runs in for the shot, as in TeleOp. When the
+# shot is done (or a button stops it), the intake stops again.
+robot ../robot.properties
+set tunable Aim.cameraOffset 0         # the simulator's camera is straight
+init "Tune and check"
+press g1.dpad_up                       # the last tool
+expect screen has "> Group Shot Tuner"
+press g1.a
+expect within 2 screen has "It SHOOTS real balls. Safety glasses."
+press g1.b                             # RED
+wait 1
+start
+set pose 49 -13 90                     # about 26 in from our HIVE, facing it
+wait 1
+expect motor intake power = 0 0.01     # nothing runs before the shot
+expect within 2 screen has "Camera distance : 2"
+press g1.a                             # the robot is here
+expect within 1 screen has "Check shot 1 of 4, with today's settings."
+press g1.a                             # shoot
+expect within 10 motor intake power > 0.9          # the intake runs for the shot (Robot.java's everyLoop)
+expect within 1 servo launcher_stop actual = 0.33 0.02   # the launcher stop is DOWN (Tunables.LauncherStop.down)
+expect within 8 launched >= 1
+expect within 5 motor intake power = 0 0.01        # the shot is done: the intake stops again
+stop
+expect error none
